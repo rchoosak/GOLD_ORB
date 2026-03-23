@@ -48,7 +48,7 @@ input double FixedVolume = 0.1;
 
 input group "Advanced Equity Monitoring Module"
 input bool SlopeDetection = false;
-input int LossStreakCounter = 0;
+input int LossStreakThreshold = 0;
 
 input group "Indicators"
 input int PriceActionORB_CandleComposition = 3;
@@ -166,9 +166,9 @@ void RiskManagementModule(void)
 
 
    //This module will detect if Lossing streak ended depending on the input integer and if equity is recovering, upward
-   if(SlopeDetection || LossStreakCounter!=0)
+   if(SlopeDetection || LossStreakThreshold!=0)
      {
-      bool LossStreak_flag = LossStreakCounter(VTrade,3); //Lossing Streak Detection
+      bool LossStreak_flag = LossStreakCounter(VTrade,LossStreakThreshold); //Lossing Streak Detection
       bool Slope_Equity_Flag = CheckSlope(VTrade,12); // Slope Equity Monitoring
 
       if(LossStreak_flag)
