@@ -12,12 +12,12 @@
 
 
 
-void MonitorVirtualPostion(VirtualTradeInfo &VTrade)
+void MonitorVirtualPostion(VirtualTradeInfo &trade_info)
 
   {
 
    int i = 0;
-   int total_positions = ArraySize(VTrade.position);
+   int total_positions = ArraySize(trade_info.position);
 //printf(ArraySize(VTrade.position));
 
 
@@ -29,58 +29,58 @@ void MonitorVirtualPostion(VirtualTradeInfo &VTrade)
         {
 
 
-         if(VTrade.position[i].type == "long" && SymbolInfoDouble(_Symbol,SYMBOL_BID) >= VTrade.position[i].tp &&VTrade.position[i].tp > 0)
+         if(trade_info.position[i].type == "long" && SymbolInfoDouble(_Symbol,SYMBOL_BID) >= trade_info.position[i].tp && trade_info.position[i].tp > 0)
 
            {
 
             //update deals
-            tradevirtual.TakeProfit(VTrade,i);
+            tradevirtual.TakeProfit(trade_info,i);
 
             //update close trade
             //Update position
-            VTrade.position[i].comment = "closed";
+            trade_info.position[i].comment = "closed";
            }
 
          //Print("Stoploss = ",  VTrade.position[i].sl);
          //Print("Current_Price = ", SymbolInfoDouble(_Symbol,SYMBOL_BID));
-         if(VTrade.position[i].type == "long" && SymbolInfoDouble(_Symbol,SYMBOL_BID) <= VTrade.position[i].sl)
+         if(trade_info.position[i].type == "long" && SymbolInfoDouble(_Symbol,SYMBOL_BID) <= trade_info.position[i].sl)
 
            {
 
             //update deals
-            tradevirtual.StopLoss(VTrade,i);
+            tradevirtual.StopLoss(trade_info,i);
 
             //update close trade
             //Update position
-            VTrade.position[i].comment = "closed";
+            trade_info.position[i].comment = "closed";
 
            }
 
 
-         if(VTrade.position[i].type == "short" && SymbolInfoDouble(_Symbol,SYMBOL_ASK) <= VTrade.position[i].tp && VTrade.position[i].tp > 0)
+         if(trade_info.position[i].type == "short" && SymbolInfoDouble(_Symbol,SYMBOL_ASK) <= trade_info.position[i].tp && trade_info.position[i].tp > 0)
 
            {
             //update deals
-            tradevirtual.TakeProfit(VTrade,i);
+            tradevirtual.TakeProfit(trade_info,i);
 
             //update close trade
             //Update position
-            VTrade.position[i].comment = "closed";
+            trade_info.position[i].comment = "closed";
 
            }
 
 
-         if(VTrade.position[i].type == "short" && SymbolInfoDouble(_Symbol,SYMBOL_ASK) >= VTrade.position[i].sl)
+         if(trade_info.position[i].type == "short" && SymbolInfoDouble(_Symbol,SYMBOL_ASK) >= trade_info.position[i].sl)
 
            {
 
             //update deals
-            tradevirtual.StopLoss(VTrade,i);
+            tradevirtual.StopLoss(trade_info,i);
 
 
             //update close trade
             //Update position
-            VTrade.position[i].comment = "closed";
+            trade_info.position[i].comment = "closed";
 
            }
 
@@ -93,7 +93,7 @@ void MonitorVirtualPostion(VirtualTradeInfo &VTrade)
       do
 
         {
-         total_positions = ArraySize(VTrade.position);
+         total_positions = ArraySize(trade_info.position);
          for(i=0 ; i <= total_positions -1; i++)
 
            {
@@ -101,10 +101,10 @@ void MonitorVirtualPostion(VirtualTradeInfo &VTrade)
             if(total_positions ==0)
                position_update = true;
 
-            if(VTrade.position[i].comment == "closed")
+            if(trade_info.position[i].comment == "closed")
               {
                //remove this element on the array
-               ArrayRemove(VTrade.position,i,1);
+               ArrayRemove(trade_info.position,i,1);
 
 
                if(i== total_positions-1)
@@ -137,19 +137,19 @@ void MonitorVirtualPostion(VirtualTradeInfo &VTrade)
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-bool CheckSlope(VirtualTradeInfo &VTrade, int offset_length)
+bool CheckSlope(VirtualTradeInfo &trade_info, int offset_length)
 //+------------------------------------------------------------------+
   {
 
 
-   int deal_size = ArraySize(VTrade.deals);
+   int deal_size = ArraySize(trade_info.deals);
    int index = deal_size -1;
 //int offset_length = 5;
 
    if(deal_size > offset_length)
      {
 
-      if((VTrade.deals[index].balance - VTrade.deals[index-(offset_length)].balance)>0)
+      if((trade_info.deals[index].balance - trade_info.deals[index-(offset_length)].balance)>0)
 
         {
 
@@ -165,32 +165,33 @@ bool CheckSlope(VirtualTradeInfo &VTrade, int offset_length)
 
   }
 //+------------------------------------------------------------------+
-bool LossStreakCounter(VirtualTradeInfo &VTrade, double streak)
+bool LossStreakCounter(VirtualTradeInfo &trade_info, double streak)
   {
-   
-   
-   int index = ArraySize(VTrade.closetrades)-1;
+   int streak_count = (int)MathRound(streak);
+   if(streak_count <= 0)
+      return(false);
+
+   int index = ArraySize(trade_info.closetrades)-1;
    double container[];
-   ArrayResize(container,streak);
+   ArrayResize(container,streak_count);
    int i =0;
 
-   
-   if(ArraySize(VTrade.closetrades) >= streak)
+   if(ArraySize(trade_info.closetrades) >= streak_count)
      {
 
-      for(i = index ; i> index - streak; i--)
+      for(i = index ; i> index - streak_count; i--)
 
         {
 
-         if(VTrade.closetrades[i].result == "WIN")
+         if(trade_info.closetrades[i].result == "WIN")
             container[index - i] = 0;
 
-         if(VTrade.closetrades[i].result == "LOSS")
+         if(trade_info.closetrades[i].result == "LOSS")
             container[index - i] = 1;
 
         }
 
-      if(MathSum(container) == streak)
+      if(MathSum(container) == streak_count)
         {
          return(true);
         }

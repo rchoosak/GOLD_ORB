@@ -109,7 +109,7 @@ bool CTrade::OpenPosition(string pSymbol, ENUM_ORDER_TYPE pType, double pVolume,
       else
          if(checkCode == CHECK_RETCODE_ERROR) //error handling for failed order
            {
-            string errDesc =  (result.retcode);
+            string errDesc = TradeServerReturnCodeDescription(result.retcode);
             Alert("Open market order: Error ",result.retcode," - ",errDesc);
             LogTradeRequest();
             break;

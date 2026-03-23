@@ -106,7 +106,7 @@ int OnInit()
    //Extra Variables (test cases)
    execute_trade = true;
    capital = AccountInfoDouble(ACCOUNT_BALANCE);
-   return("Initialization Success");
+   return(INIT_SUCCEEDED);
   }
 
 
@@ -160,7 +160,7 @@ void RiskManagementModule(void)
       if(AccountInfoDouble(ACCOUNT_BALANCE)>capital)
          capital = AccountInfoDouble(ACCOUNT_BALANCE);
       if(100*((AccountInfoDouble(ACCOUNT_BALANCE) - capital)/capital) < -1* MaxEquityDrawdownPercent)
-         printf(100*((AccountInfoDouble(ACCOUNT_BALANCE) - capital)/capital));
+         Print(100*((AccountInfoDouble(ACCOUNT_BALANCE) - capital)/capital));
          execute_trade = false;
      }
 
@@ -231,7 +231,7 @@ void IndicatorModule(void)
    // Moving Average indicator
    MA100.Init(_Symbol,PERIOD_CURRENT,100,0,MODE_SMA,PRICE_CLOSE); 
    double ma = MA100.Main(0); // get the value of the latest ma value wrt to latest candle
-   iClose(_Symbol,_Period,1) > ma ? indicator_3 = true:indicator_3 = false; //compare the value with the candle
+   indicator_3 = (iClose(_Symbol,_Period,1) > ma); //compare the value with the candle
 
   }
 

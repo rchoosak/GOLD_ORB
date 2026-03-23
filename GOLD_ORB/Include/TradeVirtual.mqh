@@ -126,7 +126,7 @@ public:
    bool              Sell(VirtualTradeInfo &vTrade, string pSymbol, double pVolume, double pStop = 0, double pProfit = 0, string pComment = NULL);
    bool              StopLoss(VirtualTradeInfo &vTrade,int index);
    bool              TakeProfit(VirtualTradeInfo &vTrade,int index);
-   void              Init(VirtualTradeInfo &VTrade);
+   void              Init(VirtualTradeInfo &trade_info);
   };
 
 
@@ -407,24 +407,24 @@ bool CTradeVirtual::TakeProfit(VirtualTradeInfo &vTrade,int index)
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-void CTradeVirtual::Init(VirtualTradeInfo &VTrade)
+void CTradeVirtual::Init(VirtualTradeInfo &trade_info)
   {
 
 //Initialize Deals Container..
 //Array Constructor for VTrade.deals...
-   ArrayResize(VTrade.deals,ArraySize(VTrade.deals)+1);
-   ArrayResize(VTrade.closetrades,ArraySize(VTrade.closetrades)+1);
+   ArrayResize(trade_info.deals,ArraySize(trade_info.deals)+1);
+   ArrayResize(trade_info.closetrades,ArraySize(trade_info.closetrades)+1);
 
 //ArrayResize(VTrade.position,ArraySize(VTrade.position)+1);
 //Populate Vtrade.deals Container
-   VTrade.deals[0].time = TimeCurrent();
-   VTrade.deals[0].dealno =  1;
-   VTrade.deals[0].commission = 0.00;
-   VTrade.deals[0].swap = 0.00;
-   VTrade.deals[0].profit = AccountInfoDouble(ACCOUNT_BALANCE);
-   VTrade.deals[0].balance = AccountInfoDouble(ACCOUNT_BALANCE);
-   VTrade.deals[0].type = "balance";
-   VTrade.closetrades[0].balance = AccountInfoDouble(ACCOUNT_BALANCE);
+   trade_info.deals[0].time = TimeCurrent();
+   trade_info.deals[0].dealno =  1;
+   trade_info.deals[0].commission = 0.00;
+   trade_info.deals[0].swap = 0.00;
+   trade_info.deals[0].profit = AccountInfoDouble(ACCOUNT_BALANCE);
+   trade_info.deals[0].balance = AccountInfoDouble(ACCOUNT_BALANCE);
+   trade_info.deals[0].type = "balance";
+   trade_info.closetrades[0].balance = AccountInfoDouble(ACCOUNT_BALANCE);
 
 
 

@@ -48,11 +48,11 @@ protected:
 
    void                     GetCandleInfo(CandleInfo &candle);
    void                     ResetVariables();
-   void                     FirstCandleUpdateSnR(CandleInfo &range, CandleInfo &previous_candle);
-   void                     CandleUpdateSnR(CandleInfo &range, CandleInfo &previous_candle);
-   int                      GetBuySellSignal(CandleInfo &range, CandleInfo &previous_candle);
+   void                     FirstCandleUpdateSnR(CandleInfo &price_range, CandleInfo &prev_candle);
+   void                     CandleUpdateSnR(CandleInfo &price_range, CandleInfo &prev_candle);
+   int                      GetBuySellSignal(CandleInfo &price_range, CandleInfo &prev_candle);
    void                     UpdateFlags(void);
-   int                      TimeframesFlags(MqlDateTime &time);
+   int                      TimeframesFlags(MqlDateTime &current_time);
    void                     TimeframeAdd(ENUM_TIMEFRAMES period);
 
 
@@ -125,7 +125,7 @@ void Price_Action::ResetVariables()
    previous_candle.body_low =0;
    previous_candle.wick_high =0;
    previous_candle.wick_low=0;
-   previous_candle.direction = NULL;
+   previous_candle.direction = false;
    trade_count = 0;
    short_position_flag = false;
    long_position_flag = false;
@@ -135,18 +135,18 @@ void Price_Action::ResetVariables()
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-void Price_Action::FirstCandleUpdateSnR(CandleInfo &range, CandleInfo &previous_candle)
+void Price_Action::FirstCandleUpdateSnR(CandleInfo &price_range, CandleInfo &prev_candle)
 
   {
 
 
-   if(fabs((previous_candle.body_high/_Point) - (previous_candle.wick_high/_Point)) > 500)
+   if(fabs((prev_candle.body_high/_Point) - (prev_candle.wick_high/_Point)) > 500)
 
      {
 
-      range.wick_high = previous_candle.body_high;
-      range.body_high = previous_candle.body_high;
-      ObjectCreate(0,"My Line",OBJ_HLINE,0,0,range.wick_high);
+      price_range.wick_high = prev_candle.body_high;
+      price_range.body_high = prev_candle.body_high;
+      ObjectCreate(0,"My Line",OBJ_HLINE,0,0,price_range.wick_high);
 
 
      }
@@ -155,32 +155,32 @@ void Price_Action::FirstCandleUpdateSnR(CandleInfo &range, CandleInfo &previous_
    else
 
      {
-      range.wick_high = previous_candle.wick_high;
-      range.body_high = previous_candle.body_high;
-      ObjectCreate(0,"My Line",OBJ_HLINE,0,0,range.wick_high);
-      ObjectCreate(0,"My Line3",OBJ_HLINE,0,0,range.body_high);
+      price_range.wick_high = prev_candle.wick_high;
+      price_range.body_high = prev_candle.body_high;
+      ObjectCreate(0,"My Line",OBJ_HLINE,0,0,price_range.wick_high);
+      ObjectCreate(0,"My Line3",OBJ_HLINE,0,0,price_range.body_high);
       ObjectSetInteger(0,"My Line3",OBJPROP_COLOR,clrBlue);
 
 
      }
 
 //Long wick scenario on support update
-   if(fabs((previous_candle.body_low/_Point) - (previous_candle.wick_low/_Point)) > 500)
+   if(fabs((prev_candle.body_low/_Point) - (prev_candle.wick_low/_Point)) > 500)
 
      {
-      range.wick_low =  previous_candle.body_low;
-      range.body_low = previous_candle.body_low;
-      ObjectCreate(0,"My Line1",OBJ_HLINE,0,0,range.wick_low);
+      price_range.wick_low =  prev_candle.body_low;
+      price_range.body_low = prev_candle.body_low;
+      ObjectCreate(0,"My Line1",OBJ_HLINE,0,0,price_range.wick_low);
 
      }
 
 //Not long wick
    else
      {
-      range.wick_low =  previous_candle.wick_low;
-      range.body_low = previous_candle.body_low;
-      ObjectCreate(0,"My Line1",OBJ_HLINE,0,0,range.wick_low);
-      ObjectCreate(0,"My Line2",OBJ_HLINE,0,0,range.body_low);
+      price_range.wick_low =  prev_candle.wick_low;
+      price_range.body_low = prev_candle.body_low;
+      ObjectCreate(0,"My Line1",OBJ_HLINE,0,0,price_range.wick_low);
+      ObjectCreate(0,"My Line2",OBJ_HLINE,0,0,price_range.body_low);
       ObjectSetInteger(0,"My Line2",OBJPROP_COLOR,clrBlue);
 
      }
@@ -192,27 +192,27 @@ void Price_Action::FirstCandleUpdateSnR(CandleInfo &range, CandleInfo &previous_
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-void Price_Action::CandleUpdateSnR(CandleInfo &range, CandleInfo &previous_candle)
+void Price_Action::CandleUpdateSnR(CandleInfo &price_range, CandleInfo &prev_candle)
   {
 //update range.wick_high and range.wick_low on the incoming candles
-   if(range.wick_high > 0 && range.wick_low > 0 && (candle_counter_resistance <= candle_composition) && (candle_counter_resistance > 0))
+   if(price_range.wick_high > 0 && price_range.wick_low > 0 && (candle_counter_resistance <= candle_composition) && (candle_counter_resistance > 0))
 
      {
 
       //this will update new resistance given that new candle establishes new high AND significant change (>1) difference AND bullish candle
-      if(previous_candle.wick_high > range.wick_high && (fabs(previous_candle.wick_high-range.wick_high)>0.1)  && previous_candle.body_high > range.body_high && fabs(previous_candle.body_high - range.body_high)> 0.1)
+      if(prev_candle.wick_high > price_range.wick_high && (fabs(prev_candle.wick_high-price_range.wick_high)>0.1)  && prev_candle.body_high > price_range.body_high && fabs(prev_candle.body_high - price_range.body_high)> 0.1)
 
 
         {
 
          //Long wick scenario on resistance update
-         if(fabs((previous_candle.body_high/_Point) - (previous_candle.wick_high/_Point)) > 500)
+         if(fabs((prev_candle.body_high/_Point) - (prev_candle.wick_high/_Point)) > 500)
 
            {
-            range.wick_high = previous_candle.body_high;
-            range.body_high = previous_candle.body_high;
-            ObjectCreate(0,"My Line",OBJ_HLINE,0,0,range.wick_high);
-            ObjectCreate(0,"My Line3",OBJ_HLINE,0,0,range.body_high);
+            price_range.wick_high = prev_candle.body_high;
+            price_range.body_high = prev_candle.body_high;
+            ObjectCreate(0,"My Line",OBJ_HLINE,0,0,price_range.wick_high);
+            ObjectCreate(0,"My Line3",OBJ_HLINE,0,0,price_range.body_high);
             ObjectSetInteger(0,"My Line3",OBJPROP_COLOR,clrBlue);
 
             candle_counter_resistance = 1;
@@ -223,10 +223,10 @@ void Price_Action::CandleUpdateSnR(CandleInfo &range, CandleInfo &previous_candl
          else
 
            {
-            range.wick_high = previous_candle.wick_high;
-            range.body_high = previous_candle.body_high;
-            ObjectCreate(0,"My Line",OBJ_HLINE,0,0,range.wick_high);
-            ObjectCreate(0,"My Line3",OBJ_HLINE,0,0,range.body_high);
+            price_range.wick_high = prev_candle.wick_high;
+            price_range.body_high = prev_candle.body_high;
+            ObjectCreate(0,"My Line",OBJ_HLINE,0,0,price_range.wick_high);
+            ObjectCreate(0,"My Line3",OBJ_HLINE,0,0,price_range.body_high);
             ObjectSetInteger(0,"My Line3",OBJPROP_COLOR,clrBlue);
 
             candle_counter_resistance = 1;
@@ -240,27 +240,27 @@ void Price_Action::CandleUpdateSnR(CandleInfo &range, CandleInfo &previous_candl
      }
 
 
-   if(range.wick_high > 0 && range.wick_low > 0 && (candle_counter_support <= candle_composition) && (candle_counter_support > 0))
+   if(price_range.wick_high > 0 && price_range.wick_low > 0 && (candle_counter_support <= candle_composition) && (candle_counter_support > 0))
 
      {
 
 
       //this will update new support given that new candle establishes new low AND significant change (>1) difference AND bearish candle
 
-      if(previous_candle.wick_low < range.wick_low && (fabs(previous_candle.wick_low-range.wick_low)>0.1) &&  fabs(previous_candle.body_low - range.body_low)> 0.1 && previous_candle.body_low < range.body_low)
+      if(prev_candle.wick_low < price_range.wick_low && (fabs(prev_candle.wick_low-price_range.wick_low)>0.1) &&  fabs(prev_candle.body_low - price_range.body_low)> 0.1 && prev_candle.body_low < price_range.body_low)
 
         {
 
 
          //Long wick scenario on support update
 
-         if(fabs((previous_candle.body_low/_Point) - (previous_candle.wick_low/_Point)) > 500)
+         if(fabs((prev_candle.body_low/_Point) - (prev_candle.wick_low/_Point)) > 500)
 
            {
-            range.wick_low =  previous_candle.body_low;
-            range.body_low = previous_candle.body_low;
-            ObjectCreate(0,"My Line1",OBJ_HLINE,0,0,range.wick_low);
-            ObjectCreate(0,"My Line2",OBJ_HLINE,0,0,range.body_low);
+            price_range.wick_low =  prev_candle.body_low;
+            price_range.body_low = prev_candle.body_low;
+            ObjectCreate(0,"My Line1",OBJ_HLINE,0,0,price_range.wick_low);
+            ObjectCreate(0,"My Line2",OBJ_HLINE,0,0,price_range.body_low);
             ObjectSetInteger(0,"My Line2",OBJPROP_COLOR,clrBlue);
 
 
@@ -274,10 +274,10 @@ void Price_Action::CandleUpdateSnR(CandleInfo &range, CandleInfo &previous_candl
 
          else
            {
-            range.wick_low =  previous_candle.wick_low;
-            range.body_low = previous_candle.body_low;
-            ObjectCreate(0,"My Line1",OBJ_HLINE,0,0,range.wick_low);
-            ObjectCreate(0,"My Line2",OBJ_HLINE,0,0,range.body_low);
+            price_range.wick_low =  prev_candle.wick_low;
+            price_range.body_low = prev_candle.body_low;
+            ObjectCreate(0,"My Line1",OBJ_HLINE,0,0,price_range.wick_low);
+            ObjectCreate(0,"My Line2",OBJ_HLINE,0,0,price_range.body_low);
             ObjectSetInteger(0,"My Line2",OBJPROP_COLOR,clrBlue);
 
             candle_counter_support = 1;
@@ -298,17 +298,17 @@ void Price_Action::CandleUpdateSnR(CandleInfo &range, CandleInfo &previous_candl
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-int Price_Action::GetBuySellSignal(CandleInfo &range, CandleInfo &previous_candle)
+int Price_Action::GetBuySellSignal(CandleInfo &price_range, CandleInfo &prev_candle)
   {
 
 //execute buy orders
    
    //buy order condition: Resistance_candle_counter greater than candle_composition (box range) and previous candle is bullish
-   if((candle_counter_resistance> candle_composition) && previous_candle.direction == true)
+   if((candle_counter_resistance> candle_composition) && prev_candle.direction == true)
 
      {
       //2nd condition a breakout from the range resistance (wick_high)
-      if(previous_candle.body_high > range.wick_high)
+      if(prev_candle.body_high > price_range.wick_high)
 
         {
         //3rd condition is to ensure that EA will only open position once/twice per day depending on user setting..
@@ -330,11 +330,11 @@ int Price_Action::GetBuySellSignal(CandleInfo &range, CandleInfo &previous_candl
 
 //execute sell orders
    //sell order condition: Support_candle_counter greater than candle_composition (box range) and previous candle is bearish
-   if((candle_counter_support > candle_composition)&& previous_candle.direction == false)
+   if((candle_counter_support > candle_composition)&& prev_candle.direction == false)
 
      {
       //2nd condition a breakdown from the range low (wick_lowh)
-      if(previous_candle.body_low < range.wick_low)
+      if(prev_candle.body_low < price_range.wick_low)
 
         {
          //3rd condition is to ensure that EA will only open position once/twice per day depending on user setting..
@@ -407,7 +407,7 @@ void Price_Action::UpdateFlags(void)
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-int Price_Action::TimeframesFlags(MqlDateTime &time)
+int Price_Action::TimeframesFlags(MqlDateTime &current_time)
 
   {
 //--- set flags for all timeframes
@@ -416,25 +416,25 @@ int Price_Action::TimeframesFlags(MqlDateTime &time)
    if(m_last_tick_time.min==-1)
       return(result);
 //--- check change time
-   if(time.min==m_last_tick_time.min &&
-      time.hour==m_last_tick_time.hour &&
-      time.day==m_last_tick_time.day &&
-      time.mon==m_last_tick_time.mon)
+   if(current_time.min==m_last_tick_time.min &&
+      current_time.hour==m_last_tick_time.hour &&
+      current_time.day==m_last_tick_time.day &&
+      current_time.mon==m_last_tick_time.mon)
       return(OBJ_NO_PERIODS);
 //--- new month?
-   if(time.mon!=m_last_tick_time.mon)
+   if(current_time.mon!=m_last_tick_time.mon)
       return(result);
 //--- reset the "new month" flag
    result^=OBJ_PERIOD_MN1;
 //--- new day?
-   if(time.day!=m_last_tick_time.day)
+   if(current_time.day!=m_last_tick_time.day)
       return(result);
 //--- reset the "new day" and "new week" flags
    result^=OBJ_PERIOD_D1+OBJ_PERIOD_W1;
 //--- temporary variables to speed up working with structures
    int curr,delta;
 //--- new hour?
-   curr=time.hour;
+   curr=current_time.hour;
    delta=curr-m_last_tick_time.hour;
    if(delta!=0)
      {
@@ -455,7 +455,7 @@ int Price_Action::TimeframesFlags(MqlDateTime &time)
 //--- reset all flags for hour timeframes
    result^=OBJ_PERIOD_H1+OBJ_PERIOD_H2+OBJ_PERIOD_H3+OBJ_PERIOD_H4+OBJ_PERIOD_H6+OBJ_PERIOD_H8+OBJ_PERIOD_H12;
 //--- new minute?
-   curr=time.min;
+   curr=current_time.min;
    delta=curr-m_last_tick_time.min;
    if(delta!=0)
      {
