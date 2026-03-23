@@ -42,8 +42,11 @@ bool CTrailing::TrailingStop(string pSymbol,int pTrailPoints,int pMinProfit=0,in
 {
 	if(PositionSelect(pSymbol) == true && pTrailPoints > 0)
 	{
+		ZeroMemory(request);
+		ZeroMemory(result);
 		request.action = TRADE_ACTION_SLTP;
 		request.symbol = pSymbol;
+		request.tp = PositionGetDouble(POSITION_TP);
 		
 		long posType = PositionGetInteger(POSITION_TYPE);
 		double currentStop = PositionGetDouble(POSITION_SL);
@@ -135,8 +138,11 @@ bool CTrailing::TrailingStop(string pSymbol,double pTrailPrice,int pMinProfit=0,
 {
 	if(PositionSelect(pSymbol) == true && pTrailPrice > 0)
 	{
+		ZeroMemory(request);
+		ZeroMemory(result);
 		request.action = TRADE_ACTION_SLTP;
 		request.symbol = pSymbol;
+		request.tp = PositionGetDouble(POSITION_TP);
 		
 		long posType = PositionGetInteger(POSITION_TYPE);
 		double currentStop = PositionGetDouble(POSITION_SL);
@@ -223,8 +229,11 @@ bool CTrailing::TrailingStop(ulong pTicket,int pTrailPoints,int pMinProfit=0,int
 {
 	if(PositionSelectByTicket(pTicket) == true && pTrailPoints > 0)
 	{
+		ZeroMemory(request);
+		ZeroMemory(result);
 		request.action = TRADE_ACTION_SLTP;
 		request.position = pTicket;
+		request.tp = PositionGetDouble(POSITION_TP);
 		
 		long posType = PositionGetInteger(POSITION_TYPE);
 		double currentStop = PositionGetDouble(POSITION_SL);
@@ -317,8 +326,11 @@ bool CTrailing::TrailingStop(ulong pTicket,double pTrailPrice,int pMinProfit=0,i
 {
 	if(PositionSelectByTicket(pTicket) == true && pTrailPrice > 0)
 	{
+		ZeroMemory(request);
+		ZeroMemory(result);
 		request.action = TRADE_ACTION_SLTP;
 		request.position = pTicket;
+		request.tp = PositionGetDouble(POSITION_TP);
 		
 		long posType = PositionGetInteger(POSITION_TYPE);
 		double currentStop = PositionGetDouble(POSITION_SL);
@@ -407,8 +419,11 @@ bool CTrailing::BreakEven(string pSymbol,int pBreakEven,int pLockProfit=0)
 {
 	if(PositionSelect(pSymbol) == true && pBreakEven > 0)
 	{
+		ZeroMemory(request);
+		ZeroMemory(result);
 		request.action = TRADE_ACTION_SLTP;
 		request.symbol = pSymbol;
+		request.tp = PositionGetDouble(POSITION_TP);
 		
 		long posType = PositionGetInteger(POSITION_TYPE);
 		double currentSL = PositionGetDouble(POSITION_SL);
@@ -499,8 +514,11 @@ bool CTrailing::BreakEven(ulong pTicket,int pBreakEven,int pLockProfit=0)
 {
 	if(PositionSelectByTicket(pTicket) == true && pBreakEven > 0)
 	{
+		ZeroMemory(request);
+		ZeroMemory(result);
 		request.action = TRADE_ACTION_SLTP;
 		request.position = pTicket;
+		request.tp = PositionGetDouble(POSITION_TP);
 		
 		long posType = PositionGetInteger(POSITION_TYPE);
 		double currentSL = PositionGetDouble(POSITION_SL);

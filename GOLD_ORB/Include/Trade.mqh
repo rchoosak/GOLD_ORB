@@ -41,6 +41,7 @@ protected:
 public:
    MqlTradeResult    result;
 
+                     CTrade(void);
    bool              Buy(string pSymbol, double pVolume, double pStop = 0, double pProfit = 0, string pComment = NULL);
    bool              Sell(string pSymbol, double pVolume, double pStop = 0, double pProfit = 0, string pComment = NULL);
    void              MagicNumber(ulong pMagic);
@@ -49,13 +50,21 @@ public:
 
   };
 
+// Default trade settings so requests do not use uninitialized values.
+CTrade::CTrade(void)
+  {
+   magicNumber = 0;
+   deviation = 50;
+   fillType = ORDER_FILLING_IOC;
+  }
+
 
 
 
 
 // Open position
 // 110 - 120 Code explanation on "Expert Advisor Programming for MetaTrader5""
-bool CTrade::OpenPosition(string pSymbol, ENUM_ORDER_TYPE pType, double pVolume, double pStop = 0, double pProfit = 0, string pComment = NULL)
+bool CTrade::OpenPosition(string pSymbol, ENUM_ORDER_TYPE pType, double pVolume, double pStop, double pProfit, string pComment)
   {
    ZeroMemory(request);
    ZeroMemory(result);
@@ -64,9 +73,10 @@ bool CTrade::OpenPosition(string pSymbol, ENUM_ORDER_TYPE pType, double pVolume,
    request.symbol = pSymbol;
    request.type = pType;
    request.comment = pComment;
-   request.deviation = 50;
-   request.type_filling = ORDER_FILLING_IOC;
+   request.deviation = deviation;
+   request.type_filling = fillType;
    request.volume = pVolume;
+   request.magic = magicNumber;
 
  
 
@@ -149,7 +159,7 @@ bool CTrade::OpenPosition(string pSymbol, ENUM_ORDER_TYPE pType, double pVolume,
 
 
 // Open pending order
-bool CTrade::OpenPending(string pSymbol,ENUM_ORDER_TYPE pType,double pVolume,double pPrice,double pStop=0.000000,double pProfit=0.000000,double pStopLimit = 0,datetime pExpiration=0,string pComment=NULL)
+bool CTrade::OpenPending(string pSymbol,ENUM_ORDER_TYPE pType,double pVolume,double pPrice,double pStop,double pProfit,double pStopLimit,datetime pExpiration,string pComment)
   {
    ZeroMemory(request);
    ZeroMemory(result);
@@ -240,7 +250,7 @@ void CTrade::LogTradeRequest()
 
 
 // Trade opening shortcuts
-bool CTrade::Buy(string pSymbol,double pVolume,double pStop=0.000000,double pProfit=0.000000,string pComment=NULL)
+bool CTrade::Buy(string pSymbol,double pVolume,double pStop,double pProfit,string pComment)
   {
    bool success = OpenPosition(pSymbol,ORDER_TYPE_BUY,pVolume,pStop,pProfit,pComment);
    return(success);
@@ -249,7 +259,7 @@ bool CTrade::Buy(string pSymbol,double pVolume,double pStop=0.000000,double pPro
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-bool CTrade::Sell(string pSymbol,double pVolume,double pStop=0.000000,double pProfit=0.000000,string pComment=NULL)
+bool CTrade::Sell(string pSymbol,double pVolume,double pStop,double pProfit,string pComment)
   {
    bool success = OpenPosition(pSymbol,ORDER_TYPE_SELL,pVolume,pStop,pProfit,pComment);
    return(success);

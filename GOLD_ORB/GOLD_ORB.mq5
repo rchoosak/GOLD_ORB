@@ -31,8 +31,10 @@ input group  "SymBolInformation"
 input int StartOfTradingHour_ServerTime = 1;
 
 input group  "Trade Management"
-input int TakeProfit =1200;
 input int StopLoss =400;
+input bool UseRiskRewardTarget = true;
+input double RiskRewardRatio = 2.0;
+input int TakeProfit =800;
 input int MaxTradePerDay =2;
 input bool LongPosition = true;
 input bool ShortPosition = true;
@@ -41,14 +43,15 @@ input group "Trail Management"
 input bool EnableTrail=true;
 
 input group "Risk Management"
-input double MaxEquityDrawdownPercent = 10;
+input double MaxEquityDrawdownPercent = 15;
 input double MaxRiskPerTradePercent = 1;
 input double FixedVolume = 0.1;
+input ulong ExpertMagicNumber = 20260323;
 
 
 input group "Advanced Equity Monitoring Module"
 input bool SlopeDetection = false;
-input int LossStreakCounter = 0;
+input int LossStreakThreshold = 0;
 
 input group "Indicators"
 input int PriceActionORB_CandleComposition = 3;
@@ -60,6 +63,7 @@ double capital;
 int indicator_2;
 bool indicator_3;
 double TradeVolume = FixedVolume;
+int EffectiveTakeProfit;
 
 
 //Class objects
@@ -101,11 +105,13 @@ int OnInit()
 
    //Initialize virtual trade environment
    tradevirtual.Init(VTrade);
+   trade.MagicNumber(ExpertMagicNumber);
 
    //******************************
    //Extra Variables (test cases)
    execute_trade = true;
    capital = AccountInfoDouble(ACCOUNT_BALANCE);
+   EffectiveTakeProfit = TakeProfit;
    return("Initialization Success");
   }
 
@@ -160,15 +166,17 @@ void RiskManagementModule(void)
       if(AccountInfoDouble(ACCOUNT_BALANCE)>capital)
          capital = AccountInfoDouble(ACCOUNT_BALANCE);
       if(100*((AccountInfoDouble(ACCOUNT_BALANCE) - capital)/capital) < -1* MaxEquityDrawdownPercent)
+        {
          printf(100*((AccountInfoDouble(ACCOUNT_BALANCE) - capital)/capital));
          execute_trade = false;
+        }
      }
 
 
    //This module will detect if Lossing streak ended depending on the input integer and if equity is recovering, upward
-   if(SlopeDetection || LossStreakCounter!=0)
+   if(SlopeDetection || LossStreakThreshold!=0)
      {
-      bool LossStreak_flag = LossStreakCounter(VTrade,3); //Lossing Streak Detection
+      bool LossStreak_flag = LossStreakCounter(VTrade,LossStreakThreshold); //Lossing Streak Detection
       bool Slope_Equity_Flag = CheckSlope(VTrade,12); // Slope Equity Monitoring
 
       if(LossStreak_flag)
@@ -179,6 +187,10 @@ void RiskManagementModule(void)
    
    //Dynamic Position Sizing Relative to port size, or FixedVolume for default if no input in MaxRiskPerTradePercent
    TradeVolume = MoneyManagement(_Symbol,FixedVolume,MaxRiskPerTradePercent,StopLoss);
+   if(UseRiskRewardTarget && StopLoss > 0 && RiskRewardRatio > 0)
+      EffectiveTakeProfit = (int)MathRound(StopLoss * RiskRewardRatio);
+   else
+      EffectiveTakeProfit = TakeProfit;
 
 
   }
@@ -199,7 +211,12 @@ void TrailModule(void)
    if(total_positions!=0)
       for(i=0 ; i <= total_positions -1; i++)
         {
-         trail.TrailingStop(PositionGetTicket(i),700,100,10); //  set 700 trail stop below sa TP then min profit is  100 for secure profits, 10 is the step size
+         ulong ticket = PositionGetTicket(i);
+         if(PositionSelectByTicket(ticket))
+           {
+            if((ulong)PositionGetInteger(POSITION_MAGIC) == ExpertMagicNumber && PositionGetString(POSITION_SYMBOL) == _Symbol)
+               trail.TrailingStop(ticket,700,100,10); //  set 700 trail stop below sa TP then min profit is  100 for secure profits, 10 is the step size
+           }
         }
 
 
@@ -249,17 +266,17 @@ void ExecuteOrders(void)
    if(indicator_2 == 11 && LongPosition)
      {
 
-      tradevirtual.Buy(VTrade,_Symbol,TradeVolume,StopLoss,TakeProfit);
+      tradevirtual.Buy(VTrade,_Symbol,TradeVolume,StopLoss,EffectiveTakeProfit);
       if(execute_trade)//if this is false then the equity hits its maximum draw down as input by the user
-         trade.Buy(_Symbol,TradeVolume,StopLoss,TakeProfit);
+         trade.Buy(_Symbol,TradeVolume,StopLoss,EffectiveTakeProfit);
      }
 
 
    if(indicator_2 == 10 && ShortPosition)
      {
-      tradevirtual.Sell(VTrade,_Symbol,TradeVolume,StopLoss,TakeProfit);
+      tradevirtual.Sell(VTrade,_Symbol,TradeVolume,StopLoss,EffectiveTakeProfit);
       if(execute_trade)//if this is false then the equity hits its maximum draw down as input by the user
-         trade.Sell(_Symbol,TradeVolume,StopLoss,TakeProfit);
+         trade.Sell(_Symbol,TradeVolume,StopLoss,EffectiveTakeProfit);
 
      }
 

@@ -21,6 +21,11 @@ double MoneyManagement(string pSymbol,double pFixedVol,double pPercent,int pStop
 		
 		double margin = AccountInfoDouble(ACCOUNT_BALANCE) * (pPercent / 100);
 		double tickSize = SymbolInfoDouble(pSymbol,SYMBOL_TRADE_TICK_VALUE);
+		if(tickSize <= 0 || margin <= 0)
+		{
+			tradeSize = VerifyVolume(pSymbol,pFixedVol);
+			return(tradeSize);
+		}
 		
 		tradeSize = (margin / pStopPoints) / tickSize;
 		tradeSize = VerifyVolume(pSymbol,tradeSize);
